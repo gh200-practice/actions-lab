@@ -1,0 +1,39 @@
+name: Nightly report
+on:
+  schedule:
+    - cron: '0 0 * * 1-5'   # UTC 0:00 = JST 9:00 (Mon-Fri)
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Target environment'
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+        default: staging
+      dry_run:
+        description: 'Dry run only'
+        required: false
+        type: boolean
+        default: true
+      retries:
+        description: 'Retry count'
+        required: false
+        type: number
+        default: 3
+permissions: {}
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: |
+          echo "event=$GITHUB_EVENT_NAME"
+          echo "target=$TARGET"
+          echo "dry_run=$DRY_RUN"
+          echo "retries=$RETRIES"
+        env:
+          TARGET: ${{ inputs.target }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RETRIES: ${{ inputs.retries }}
