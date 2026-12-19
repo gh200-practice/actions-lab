@@ -1,0 +1,31 @@
+name: Check repository
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/check.yml
+      - .github/actions/require-file/**
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Require README
+        id: readme
+        uses: ./.github/actions/require-file
+        with:
+          path: README.md
+      - name: Show the outputs
+        run: echo "README is $SIZE bytes"
+        env:
+          SIZE: ${{ steps.readme.outputs.size-bytes }}
+      - name: Workflow commands
+        run: |
+          echo "::group::Annotations"
+          echo "::notice file=README.md,line=1,col=1,title=Heading::Heading found"
+          echo "::warning file=README.md,line=1,col=1,title=Review::Review the heading"
+          echo "::error file=README.md,line=1,col=1,title=Example::Example annotation only"
+          echo "::endgroup::"
