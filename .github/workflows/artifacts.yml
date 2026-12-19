@@ -1,0 +1,36 @@
+name: Artifacts
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/artifacts.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          mkdir -p dist
+          echo "hello" > dist/app.txt
+      - name: Upload the build output
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-dist
+          path: dist/
+          retention-days: 5
+  check:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Download the build output
+        uses: actions/download-artifact@v8
+        with:
+          name: app-dist
+          path: dist
+      - run: cat dist/app.txt
