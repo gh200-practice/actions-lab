@@ -1,0 +1,24 @@
+name: GH200 Practice Keyword Lines 7F29D4A6
+description: Count lines that contain a keyword and fail when there are too many
+author: gh200-practice
+branding:
+  icon: search
+  color: blue
+inputs:
+  keyword:
+    description: Text to search for
+    required: false
+    default: TODO
+  max-count:
+    description: Largest number of matching lines that still passes
+    required: false
+    default: "0"
+outputs:
+  count:
+    description: Number of matching lines
+runs:
+  using: docker
+  image: Dockerfile
+  args:
+    - ${{ inputs.keyword }}
+    - ${{ inputs.max-count }}
