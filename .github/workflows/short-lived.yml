@@ -1,0 +1,23 @@
+name: Build with short-lived artifact
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/short-lived.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          mkdir -p dist
+          echo "build output" > dist/result.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-output
+          path: dist/
+          retention-days: 5
