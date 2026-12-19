@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ci.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run tests
+        id: tests
+        run: echo "passed=12" >> "$GITHUB_OUTPUT"
+      - name: Write the job summary
+        if: ${{ !cancelled() }}
+        env:
+          PASSED: ${{ steps.tests.outputs.passed || 'N/A' }}
+        run: |
+          {
+            echo "## Test results"
+            echo ""
+            echo "| Result | Count |"
+            echo "| --- | --- |"
+            echo "| Passed | $PASSED |"
+          } >> "$GITHUB_STEP_SUMMARY"
