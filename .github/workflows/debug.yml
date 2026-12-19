@@ -1,0 +1,33 @@
+name: CI with debug output
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/debug.yml
+      - regression.json
+      - app.js
+      - test.js
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Show runner details in debug mode
+        if: runner.debug == '1'
+        run: |
+          echo "::group::Runner details"
+          echo "OS: ${{ runner.os }}"
+          df -h
+          echo "::endgroup::"
+      - name: Run tests
+        env:
+          LAB_HISTORY: "true"
+          NPM_CONFIG_OFFLINE: "true"
+          NPM_CONFIG_UPDATE_NOTIFIER: "false"
+        run: |
+          echo "::debug::Starting npm test"
+          npm test
