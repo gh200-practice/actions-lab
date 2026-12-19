@@ -1,0 +1,39 @@
+name: Matrix test
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/retry.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  NPM_CONFIG_OFFLINE: "true"
+  NPM_CONFIG_AUDIT: "false"
+  NPM_CONFIG_UPDATE_NOTIFIER: "false"
+jobs:
+  test:
+    name: test (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 1
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm test
+        env:
+          LAB_FAIL_CELL: ${{ matrix.os == 'windows-latest' && matrix.node == 24 }}
+  report:
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo "Matrix result is ${{ needs.test.result }}"
