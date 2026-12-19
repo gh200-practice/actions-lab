@@ -1,0 +1,31 @@
+name: Matrix test
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/matrix.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    name: test (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 1
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: true
+      max-parallel: 4
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22, 24]
+        experimental: [false]
+        exclude:
+          - os: windows-latest
+            node: 20
+        include:
+          - os: ubuntu-latest
+            node: 26
+            experimental: true
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "node=${{ matrix.node }} index=${{ strategy.job-index }} total=${{ strategy.job-total }}"
