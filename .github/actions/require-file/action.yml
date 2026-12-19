@@ -1,0 +1,12 @@
+name: Require file
+description: Fail the step when a file is missing, and report its size
+inputs:
+  path:
+    description: Path of the file that must exist
+    required: true
+outputs:
+  size-bytes:
+    description: Size of the file in bytes
+runs:
+  using: node24
+  main: dist/index.js
